@@ -38,9 +38,9 @@
       }
     </style>
   </head>
-  <body class="w-full gradient-bg flex items-center justify-center p-4">
+  <body class="w-full min-h-screen gradient-bg flex items-center justify-center p-4">
     <div class="w-full max-w-md">
-      <div class="text-center mb-8">
+      <div class="text-center mb-6">
         <div
           class="inline-block p-4 rounded-full glass-effect mb-4 ramadan-glow"
         >
@@ -52,13 +52,22 @@
         </div>
         <h1 class="text-2xl font-bold text-white">SISTEM ABSENSI</h1>
         <p class="text-white/80 text-sm">Terintegrasi dengan Google Sheets</p>
+
+        <!-- Tombol Akses Admin -->
+        <button
+          type="button"
+          id="openAdminBtn"
+          class="mt-3 px-4 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-medium border border-white/30 transition-all"
+        >
+          🔒 Kelola Lokasi Outlet (Admin)
+        </button>
       </div>
 
       <div class="glass-effect rounded-2xl p-6 shadow-xl">
         <form
           id="attendanceForm"
           class="space-y-4"
-          action="https://script.google.com/macros/s/AKfycby_MeHoZtldveZel7Ogie23alZuNnAXAu0OXpeKBcqyHqBGl4ktLJ_034nrQ6_l2aOGew/exec"
+          action="https://script.google.com/macros/s/AKfycbzozUsYfNHAAjTI2tSqDgRz1Or0CGYi8pWaosewfATr1DVBOYJqpLPlBat_IfD77VBsAA/exec"
           method="post"
         >
           <div>
@@ -88,32 +97,7 @@
               required
               class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-white/30 transition-all appearance-none"
             >
-              <option value="" disabled selected>Pilih outlet</option>
-              <option value="Mejayan" class="bg-purple-600 text-white">
-                Mejayan
-              </option>
-              <option value="Maospati" class="bg-purple-600 text-white">
-                Maospati
-              </option>
-              <option value="Madiun" class="bg-purple-600 text-white">
-                Madiun
-              </option>
-              <option value="Dagangan" class="bg-purple-600 text-white">
-                Dagangan
-              </option>
-              <option value="Dolopo" class="bg-purple-600 text-white">
-                Dolopo
-              </option>
-              <option value="Jenangan" class="bg-purple-600 text-white">
-                Jenangan
-              </option>
-              <option value="Jambon" class="bg-purple-600 text-white">
-                Jambon
-              </option>
-              <option value="Pilangkenceng" class="bg-purple-600 text-white">
-                Pilangkenceng
-              </option>
-              
+              <!-- Diisi otomatis oleh JavaScript -->
             </select>
           </div>
 
@@ -133,25 +117,25 @@
               <option value="" disabled selected>Pilih shift</option>
               <option
                 value="Shift Pagi (08:35-15:30)"
-                class="bg-purple-600 text-white"
+                class="bg-red-800 text-white"
               >
                 Shift Pagi (08:35-15:30)
               </option>
               <option
                 value="Shift Siang (12:05-19:00)"
-                class="bg-purple-600 text-white"
+                class="bg-red-800 text-white"
               >
                 Shift Siang (12:05-19:00)
               </option>
               <option
                 value="Shift Sore (15:35-22:00)"
-                class="bg-purple-600 text-white"
+                class="bg-red-800 text-white"
               >
                 Shift Sore (15:35-22:00)
               </option>
               <option
                 value="Full Time (08:35-22:00)"
-                class="bg-purple-600 text-white"
+                class="bg-red-800 text-white"
               >
                 Full Time (08:35-22:00)
               </option>
@@ -172,13 +156,13 @@
               class="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 text-white focus:outline-none focus:ring-2 focus:ring-white/30 transition-all appearance-none"
             >
               <option value="" disabled selected>Kehadiran</option>
-              <option value="Hadir" class="bg-purple-600 text-white">
+              <option value="Hadir" class="bg-red-800 text-white">
                 Hadir
               </option>
-              <option value="Izin" class="bg-purple-600 text-white">
+              <option value="Izin" class="bg-red-800 text-white">
                 Izin
               </option>
-              <option value="Sakit" class="bg-purple-600 text-white">
+              <option value="Sakit" class="bg-red-800 text-white">
                 Sakit
               </option>
             </select>
@@ -222,7 +206,7 @@
         </form>
       </div>
 
-      <div class="mt-6 glass-effect rounded-2xl p-4">
+      <div class="mt-6 glass-effect rounded-2xl p-4 overflow-x-auto">
         <h3 class="text-white font-semibold mb-2">
           📊 Rekap Absensi Hari Ini:
         </h3>
@@ -243,19 +227,155 @@
         </table>
       </div>
 
+      <!-- Toast Notifikasi -->
       <div
         id="successToast"
-        class="fixed top-4 right-4 glass-effect rounded-lg p-4 text-white success-toast hidden"
+        class="fixed top-4 right-4 glass-effect rounded-lg p-4 text-white success-toast hidden z-50"
       >
         <div class="flex items-center">
-          <span class="text-green-400 text-lg mr-2">✅</span>
-          <span>Absensi berhasil disimpan!</span>
+          <span class="text-green-300 text-lg mr-2">✅</span>
+          <span id="toastMessage">Absensi berhasil disimpan!</span>
         </div>
       </div>
     </div>
 
-    <!-- Iframe tersembunyi untuk mengirim data ke Google Apps Script
-         tanpa fetch/CORS error -->
+    <!-- Modal Login Password Admin -->
+    <div
+      id="pinModal"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50"
+    >
+      <div class="bg-white rounded-2xl p-6 w-full max-w-xs shadow-2xl">
+        <h3 class="text-lg font-bold text-gray-800 mb-1">Akses Admin</h3>
+        <p class="text-xs text-gray-500 mb-4">
+          Masukkan password admin untuk mengelola lokasi outlet.
+        </p>
+        <form id="pinForm" class="space-y-3">
+          <input
+            type="password"
+            id="adminPinInput"
+            placeholder="Masukkan password admin"
+            required
+            class="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-gray-800 focus:outline-none focus:ring-2 focus:ring-red-500"
+          />
+          <p id="pinError" class="text-xs text-red-600 hidden">
+            Password salah! Silakan coba lagi.
+          </p>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              id="closePinModal"
+              class="w-1/2 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm font-medium hover:bg-gray-50"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              class="w-1/2 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700"
+            >
+              Masuk
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Kelola Lokasi Outlet (Khusus Admin) -->
+    <div
+      id="adminModal"
+      class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50 overflow-y-auto"
+    >
+      <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl my-8">
+        <div class="flex justify-between items-center mb-4">
+          <div>
+            <h3 class="text-lg font-bold text-gray-800">
+              Kelola Lokasi Outlet
+            </h3>
+            <p class="text-xs text-gray-500">
+              Tambah outlet baru atau perbarui titik koordinat.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="closeAdminModal"
+            class="text-gray-400 hover:text-gray-700 text-xl font-bold"
+          >
+            &times;
+          </button>
+        </div>
+
+        <form id="outletAdminForm" class="space-y-3 border-b pb-4 mb-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-700 mb-1">
+              Nama Outlet
+            </label>
+            <input
+              type="text"
+              id="adminOutletName"
+              required
+              placeholder="Contoh: Mejayan atau Outlet Baru"
+              class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-red-500"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">
+                Latitude
+              </label>
+              <input
+                type="number"
+                step="any"
+                id="adminOutletLat"
+                required
+                placeholder="-7.543339"
+                class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-red-500"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">
+                Longitude
+              </label>
+              <input
+                type="number"
+                step="any"
+                id="adminOutletLng"
+                required
+                placeholder="111.656166"
+                class="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-red-500"
+              />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="getCurrentLocationBtn"
+            class="w-full py-2 rounded-lg bg-red-50 text-red-700 text-xs font-semibold border border-red-200 hover:bg-red-100"
+          >
+            📍 Ambil Koordinat Lokasi Saya Saat Ini
+          </button>
+
+          <button
+            type="submit"
+            id="saveOutletBtn"
+            class="w-full py-2.5 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700"
+          >
+            💾 Simpan / Perbarui Outlet
+          </button>
+        </form>
+
+        <div>
+          <h4 class="text-xs font-bold text-gray-700 mb-2">
+            Daftar Outlet Tersimpan (klik untuk edit):
+          </h4>
+          <div
+            id="adminOutletList"
+            class="max-h-48 overflow-y-auto space-y-1.5 pr-1"
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Iframe tersembunyi untuk mengirim data ke Google Apps Script tanpa CORS error -->
     <iframe
       name="googleSheetFrame"
       id="googleSheetFrame"
@@ -264,30 +384,247 @@
     ></iframe>
 
     <script>
-      // 1. DATA KOORDINAT OUTLET (Ganti lat & lng dengan titik asli Google Maps Outlet Anda)
-      // Radius penguncian dihitung dalam meter (contoh: 50 meter)
-      const RADIUS_MAKSIMAL = 50;
+      // Konfigurasi Utama
+      const RADIUS_MAKSIMAL = 50; // meter
+      const ADMIN_PASSWORD = 'KANTORTEMANCOFFEE'; // Ganti dengan password string admin Anda
+      const STORAGE_KEY_OUTLET = 'lokasi_outlet_merah';
 
-      const lokasiOutlet = {
-        'Mejayan': { lat: -7.543339, lng: 111.656166 },
-        'Maospati': { lat: -7.5918455, lng: 111.4372792 },
-        'Madiun': { lat: -7.6479228, lng: 111.5269915 },
-        'Dagangan': { lat: -7.7073322, lng: 111.5493337 },
-        'Dolopo': { lat: -7.7551625, lng: 111.5242715 },
-        'Jenangan': { lat: -7.8228186, lng: 111.5421961 },
-        'Jambon': { lat: -7.8952698, lng: 111.3745699 },
-        'Pilangkenceng': { lat: -7.4871835, lng: 111.6616486 },
-        
-        // Tambahkan atau lengkapi koordinat outlet lainnya di bawah ini dengan format yang sama:
-        // "Nama Outlet": { lat: angka_latitude, lng: angka_longitude }
+      // Data default koordinat outlet
+      const defaultLokasiOutlet = {
+        Mejayan: { lat: -7.543339, lng: 111.656166 },
+        Maospati: { lat: -7.5918455, lng: 111.4372792 },
+        Madiun: { lat: -7.6479228, lng: 111.5269915 },
+        Dagangan: { lat: -7.7073322, lng: 111.5493337 },
+        Dolopo: { lat: -7.7551625, lng: 111.5242715 },
+        Jenangan: { lat: -7.8228186, lng: 111.5421961 },
+        Jambon: { lat: -7.8952698, lng: 111.3745699 },
+        Pilangkenceng: { lat: -7.4871835, lng: 111.6616486 },
       };
 
-      // Ambil elemen
+      // Muat data outlet dari localStorage (jika admin pernah mengedit/menambah)
+      function loadLokasiOutlet() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_OUTLET));
+          if (saved && typeof saved === 'object') {
+            return { ...defaultLokasiOutlet, ...saved };
+          }
+        } catch (err) {
+          console.warn('Gagal memuat data outlet tersimpan:', err);
+        }
+        return { ...defaultLokasiOutlet };
+      }
+
+      let lokasiOutlet = loadLokasiOutlet();
+
+      // Elemen utama
       const form = document.getElementById('attendanceForm');
+      const outletSelect = document.getElementById('outlet');
       const rekapBody = document.getElementById('rekapBody');
       const submitBtn = document.getElementById('submitBtn');
+      const toastEl = document.getElementById('successToast');
+      const toastMessage = document.getElementById('toastMessage');
 
-      // Fungsi hitung jarak Haversine (Hasil dalam satuan METER)
+      // Render dropdown outlet dinamis
+      function renderOutletDropdown() {
+        const previousVal = outletSelect.value;
+        outletSelect.innerHTML =
+          '<option value="" disabled selected>Pilih outlet</option>';
+
+        Object.keys(lokasiOutlet)
+          .sort((a, b) => a.localeCompare(b, 'id'))
+          .forEach((nama) => {
+            const opt = document.createElement('option');
+            opt.value = nama;
+            opt.textContent = nama;
+            opt.className = 'bg-red-800 text-white';
+            outletSelect.appendChild(opt);
+          });
+
+        if (previousVal && lokasiOutlet[previousVal]) {
+          outletSelect.value = previousVal;
+        }
+      }
+
+      function showToast(pesan) {
+        toastMessage.textContent = pesan;
+        toastEl.classList.remove('hidden');
+        setTimeout(() => toastEl.classList.add('hidden'), 3000);
+      }
+
+      // Render daftar outlet di modal admin
+      function renderAdminOutletList() {
+        const listEl = document.getElementById('adminOutletList');
+        listEl.innerHTML = '';
+
+        Object.keys(lokasiOutlet)
+          .sort((a, b) => a.localeCompare(b, 'id'))
+          .forEach((nama) => {
+            const coord = lokasiOutlet[nama];
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className =
+              'w-full text-left px-3 py-2 rounded-lg bg-gray-50 hover:bg-red-50 border border-gray-200 transition-all';
+            item.innerHTML = `
+              <div class="font-semibold text-xs text-gray-800">${nama}</div>
+              <div class="text-[11px] text-gray-500">Lat: ${coord.lat}, Lng: ${coord.lng}</div>
+            `;
+            item.addEventListener('click', () => {
+              document.getElementById('adminOutletName').value = nama;
+              document.getElementById('adminOutletLat').value = coord.lat;
+              document.getElementById('adminOutletLng').value = coord.lng;
+            });
+            listEl.appendChild(item);
+          });
+      }
+
+      // ---- LOGIKA MODAL ADMIN & PASSWORD ----
+      const pinModal = document.getElementById('pinModal');
+      const adminModal = document.getElementById('adminModal');
+      const pinError = document.getElementById('pinError');
+
+      document.getElementById('openAdminBtn').addEventListener('click', () => {
+        pinError.classList.add('hidden');
+        document.getElementById('adminPinInput').value = '';
+        pinModal.classList.remove('hidden');
+        pinModal.classList.add('flex');
+      });
+
+      document.getElementById('closePinModal').addEventListener('click', () => {
+        pinModal.classList.add('hidden');
+        pinModal.classList.remove('flex');
+      });
+
+      document.getElementById('pinForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const passwordInput = document.getElementById('adminPinInput').value.trim();
+        if (passwordInput === ADMIN_PASSWORD) {
+          pinModal.classList.add('hidden');
+          pinModal.classList.remove('flex');
+          renderAdminOutletList();
+          adminModal.classList.remove('hidden');
+          adminModal.classList.add('flex');
+        } else {
+          pinError.classList.remove('hidden');
+        }
+      });
+
+      document
+        .getElementById('closeAdminModal')
+        .addEventListener('click', () => {
+          adminModal.classList.add('hidden');
+          adminModal.classList.remove('flex');
+        });
+
+      // Ambil lokasi GPS saat ini untuk admin
+      document
+        .getElementById('getCurrentLocationBtn')
+        .addEventListener('click', () => {
+          const btn = document.getElementById('getCurrentLocationBtn');
+          if (!navigator.geolocation) {
+            alert('Browser tidak mendukung GPS.');
+            return;
+          }
+          btn.disabled = true;
+          btn.textContent = '⌛ Membaca GPS...';
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              document.getElementById('adminOutletLat').value =
+                pos.coords.latitude.toFixed(7);
+              document.getElementById('adminOutletLng').value =
+                pos.coords.longitude.toFixed(7);
+              btn.disabled = false;
+              btn.textContent = '📍 Ambil Koordinat Lokasi Saya Saat Ini';
+            },
+            (err) => {
+              alert('Gagal mengambil GPS: ' + err.message);
+              btn.disabled = false;
+              btn.textContent = '📍 Ambil Koordinat Lokasi Saya Saat Ini';
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+          );
+        });
+
+      // Ambil data outlet terbaru dari tab data_outlet Google Sheet
+      async function syncOutletsFromSheet() {
+        try {
+          const res = await fetch(`${form.action}?action=outlets`);
+          const json = await res.json();
+          if (
+            json.status === 'ok' &&
+            json.outlets &&
+            Object.keys(json.outlets).length > 0
+          ) {
+            lokasiOutlet = { ...defaultLokasiOutlet, ...json.outlets };
+            localStorage.setItem(
+              STORAGE_KEY_OUTLET,
+              JSON.stringify(lokasiOutlet)
+            );
+            renderOutletDropdown();
+            renderAdminOutletList();
+          }
+        } catch (err) {
+          console.warn('Gagal sinkron outlet dari Google Sheet:', err);
+        }
+      }
+
+      // Simpan / Perbarui outlet langsung ke Google Sheet (tab data_outlet)
+      document
+        .getElementById('outletAdminForm')
+        .addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const nama = document.getElementById('adminOutletName').value.trim();
+          const lat = parseFloat(
+            document.getElementById('adminOutletLat').value
+          );
+          const lng = parseFloat(
+            document.getElementById('adminOutletLng').value
+          );
+          const saveBtn = document.getElementById('saveOutletBtn');
+
+          if (!nama || Number.isNaN(lat) || Number.isNaN(lng)) {
+            alert('Pastikan nama outlet, latitude, dan longitude valid.');
+            return;
+          }
+
+          saveBtn.disabled = true;
+          saveBtn.textContent = '⌛ Menyimpan ke Google Sheet...';
+
+          const fd = new FormData();
+          fd.append('action', 'save_outlet');
+          fd.append('nama_outlet', nama);
+          fd.append('lat', lat);
+          fd.append('lng', lng);
+
+          try {
+            const res = await fetch(form.action, { method: 'POST', body: fd });
+            const text = await res.text();
+
+            if (text.includes('ADDED') || text.includes('UPDATED')) {
+              lokasiOutlet[nama] = { lat, lng };
+              localStorage.setItem(
+                STORAGE_KEY_OUTLET,
+                JSON.stringify(lokasiOutlet)
+              );
+              renderOutletDropdown();
+              renderAdminOutletList();
+              e.target.reset();
+              showToast(
+                text.includes('UPDATED')
+                  ? `Outlet "${nama}" diperbarui di Google Sheet!`
+                  : `Outlet "${nama}" ditambahkan ke Google Sheet!`
+              );
+            } else {
+              alert('Gagal menyimpan outlet: ' + text);
+            }
+          } catch (err) {
+            alert('Error koneksi Google Sheet: ' + err.message);
+          } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = '💾 Simpan / Perbarui Outlet';
+          }
+        });
+
+      // ---- LOGIKA ABSENSI & HAVERSINE ----
       function hitungJarak(lat1, lon1, lat2, lon2) {
         const R = 6371e3; // Jari-jari bumi dalam meter
         const phi1 = (lat1 * Math.PI) / 180;
@@ -303,10 +640,10 @@
             Math.sin(deltaLambda / 2);
         const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
-        return R * c; // Jarak dalam meter
+        return R * c;
       }
 
-      // Fungsi cek keterlambatan
+      // Fungsi cek keterlambatan sesuai jadwal shift merah
       function cekStatus(shift, waktu) {
         const jam = waktu.getHours();
         const menit = waktu.getMinutes();
@@ -331,13 +668,11 @@
         return 'Tepat Waktu';
       }
 
-      // Tangani submit dengan pengecekan Geolocation
       form.addEventListener('submit', (e) => {
         e.preventDefault();
 
-        const outletSelected = document.getElementById('outlet').value;
+        const outletSelected = outletSelect.value;
 
-        // Proteksi jika data koordinat outlet belum diatur di script
         if (!lokasiOutlet[outletSelected]) {
           alert(
             'Koordinat untuk outlet ' +
@@ -347,18 +682,15 @@
           return;
         }
 
-        // Ubah text tombol saat memproses GPS
         submitBtn.disabled = true;
         submitBtn.textContent = '⌛ Memeriksa Lokasi...';
 
-        // Cek apakah browser mendukung Geolocation
         if (!navigator.geolocation) {
           alert('Browser Anda tidak mendukung deteksi lokasi (Geolocation).');
           resetButton();
           return;
         }
 
-        // Mengambil koordinat perangkat user saat ini
         navigator.geolocation.getCurrentPosition(
           (position) => {
             const userLat = position.coords.latitude;
@@ -367,10 +699,8 @@
             const targetLat = lokasiOutlet[outletSelected].lat;
             const targetLng = lokasiOutlet[outletSelected].lng;
 
-            // Hitung jarak user ke lokasi outlet target
             const jarak = hitungJarak(userLat, userLng, targetLat, targetLng);
 
-            // Jika jarak user LEBIH BESAR dari radius maksimal, batalkan absensi
             if (jarak > RADIUS_MAKSIMAL) {
               alert(
                 `Absensi GAGAL! Anda berada terlalu jauh dari ${outletSelected}. Jarak Anda saat ini: ${Math.round(
@@ -381,11 +711,9 @@
               return;
             }
 
-            // JIKA LOKASI SESUAI -> Lanjutkan proses simpan data
             prosesAbsensiSukses();
           },
           (error) => {
-            // Penanganan error jika GPS dimatikan atau izin ditolak
             switch (error.code) {
               case error.PERMISSION_DENIED:
                 alert(
@@ -410,70 +738,48 @@
             resetButton();
           },
           {
-            enableHighAccuracy: true, // Memaksa browser menggunakan GPS akurasi tinggi
-            timeout: 20000, // Batas waktu membaca GPS (20 detik)
-            maximumAge: 0, // Memastikan lokasi yang diambil adalah real-time, bukan cache
+            enableHighAccuracy: true,
+            timeout: 20000,
+            maximumAge: 0,
           }
         );
       });
 
-      // Fungsi untuk mengembalikan kondisi tombol submit
       function resetButton() {
         submitBtn.disabled = false;
         submitBtn.textContent = '📋 Absen Sekarang';
       }
 
-      // Fungsi memproses data ke tabel dan Google Sheet jika verifikasi lolos
       function prosesAbsensiSukses() {
         const nama = document.getElementById('nama').value;
-        const outlet = document.getElementById('outlet').value;
+        const outlet = outletSelect.value;
         const shift = document.getElementById('shift').value;
-        const kehadiran = document.getElementById('kehadiran').value;
         const catatan = document.getElementById('catatan').value;
 
         const waktu = new Date();
         const status = cekStatus(shift, waktu);
 
-        // Pastikan timestamp terbaru ikut dikirim ke Google Sheets.
         updateTimestamp();
 
-        // ==============================
-        // TAMPILKAN DATA DI REKAP LOKAL
-        // ==============================
         const row = document.createElement('tr');
-
         row.innerHTML = `
           <td class="px-3 py-2">${nama}</td>
           <td class="px-3 py-2">${outlet}</td>
           <td class="px-3 py-2">${shift}</td>
           <td class="px-3 py-2">${waktu.toLocaleTimeString('id-ID')}</td>
           <td class="px-3 py-2 font-bold ${
-            status === 'Terlambat' ? 'text-red-400' : 'text-green-400'
+            status === 'Terlambat' ? 'text-yellow-300' : 'text-green-300'
           }">${status}</td>
           <td class="px-3 py-2">${catatan || '-'}</td>
         `;
-
         rekapBody.appendChild(row);
 
-        // ==========================================
-        // KIRIM KE GOOGLE APPS SCRIPT
-        // TANPA fetch() -> MENGHINDARI CORS ERROR
-        // ==========================================
+        // Kirim ke Google Apps Script tanpa fetch() -> menghindari CORS error
         form.target = 'googleSheetFrame';
-
-        // Submit native HTML form ke iframe tersembunyi.
-        // Browser tidak membutuhkan akses CORS ke respons Google.
         form.submit();
 
-        // Karena native form tidak menyediakan .then/.catch seperti fetch,
-        // tampilkan notifikasi setelah request dikirim.
-        document.getElementById('successToast').classList.remove('hidden');
+        showToast('Absensi berhasil disimpan!');
 
-        setTimeout(() => {
-          document.getElementById('successToast').classList.add('hidden');
-        }, 3000);
-
-        // Beri waktu request untuk dikirim sebelum form di-reset.
         setTimeout(() => {
           form.reset();
           form.target = 'googleSheetFrame';
@@ -482,10 +788,8 @@
         }, 1200);
       }
 
-      // Update timestamp in real-time
       function updateTimestamp() {
         const now = new Date();
-
         const options = {
           weekday: 'long',
           year: 'numeric',
@@ -495,7 +799,6 @@
           minute: '2-digit',
           second: '2-digit',
         };
-
         const waktu = now.toLocaleString('id-ID', options);
 
         document.getElementById('timestamp').textContent = waktu;
@@ -506,10 +809,10 @@
         }
       }
 
-      // Initial update
+      // Inisialisasi
+      renderOutletDropdown();
+      syncOutletsFromSheet();
       updateTimestamp();
-
-      // Update every second
       setInterval(updateTimestamp, 1000);
     </script>
   </body>
