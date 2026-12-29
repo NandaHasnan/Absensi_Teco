@@ -67,7 +67,7 @@
         <form
           id="attendanceForm"
           class="space-y-4"
-          action="https://script.google.com/macros/s/AKfycbzozUsYfNHAAjTI2tSqDgRz1Or0CGYi8pWaosewfATr1DVBOYJqpLPlBat_IfD77VBsAA/exec"
+          action="https://script.google.com/macros/s/AKfycbz8jau41XkuJJ2-LqpDx-5BskvKBFKBr_8u1alVStyKeXNbMNJYoX_wVrVSOb2MhvgB8Q/exec"
           method="post"
         >
           <div>
@@ -452,6 +452,7 @@
       }
 
       // Render daftar outlet di modal admin
+      // Render daftar outlet di modal admin (dengan tombol Edit & Hapus)
       function renderAdminOutletList() {
         const listEl = document.getElementById('adminOutletList');
         listEl.innerHTML = '';
@@ -460,21 +461,70 @@
           .sort((a, b) => a.localeCompare(b, 'id'))
           .forEach((nama) => {
             const coord = lokasiOutlet[nama];
-            const item = document.createElement('button');
-            item.type = 'button';
-            item.className =
-              'w-full text-left px-3 py-2 rounded-lg bg-gray-50 hover:bg-red-50 border border-gray-200 transition-all';
-            item.innerHTML = `
+
+            const wrapper = document.createElement('div');
+            wrapper.className =
+              'flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-gray-50 hover:bg-gray-100 border border-gray-200 transition-all';
+
+            // Area klik kiri untuk Edit
+            const infoBtn = document.createElement('button');
+            infoBtn.type = 'button';
+            infoBtn.className = 'flex-1 text-left';
+            infoBtn.innerHTML = `
               <div class="font-semibold text-xs text-gray-800">${nama}</div>
               <div class="text-[11px] text-gray-500">Lat: ${coord.lat}, Lng: ${coord.lng}</div>
             `;
-            item.addEventListener('click', () => {
+            infoBtn.addEventListener('click', () => {
               document.getElementById('adminOutletName').value = nama;
               document.getElementById('adminOutletLat').value = coord.lat;
               document.getElementById('adminOutletLng').value = coord.lng;
             });
-            listEl.appendChild(item);
+
+            // Tombol Hapus di kanan
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className =
+              'px-2.5 py-1.5 rounded-md bg-red-100 hover:bg-red-600 text-red-600 hover:text-white text-[11px] font-semibold transition-all';
+            delBtn.textContent = '🗑️ Hapus';
+            delBtn.addEventListener('click', () => hapusOutlet(nama, delBtn));
+
+            wrapper.appendChild(infoBtn);
+            wrapper.appendChild(delBtn);
+            listEl.appendChild(wrapper);
           });
+      }
+
+      // Fungsi hapus outlet dari Google Sheet & tampilan aplikasi
+      async function hapusOutlet(nama, btnEl) {
+        if (!confirm(`Yakin ingin menghapus outlet "${nama}"?`)) return;
+
+        btnEl.disabled = true;
+        btnEl.textContent = '...';
+
+        const fd = new FormData();
+        fd.append('action', 'delete_outlet');
+        fd.append('nama_outlet', nama);
+
+        try {
+          const res = await fetch(form.action, { method: 'POST', body: fd });
+          const text = await res.text();
+
+          if (text.includes('DELETED') || text.includes('NOT_FOUND')) {
+            delete lokasiOutlet[nama];
+            localStorage.setItem(STORAGE_KEY_OUTLET, JSON.stringify(lokasiOutlet));
+            renderOutletDropdown();
+            renderAdminOutletList();
+            showToast(`Outlet "${nama}" berhasil dihapus!`);
+          } else {
+            alert('Gagal menghapus outlet: ' + text);
+            btnEl.disabled = false;
+            btnEl.textContent = '🗑️ Hapus';
+          }
+        } catch (err) {
+          alert('Error koneksi Google Sheet: ' + err.message);
+          btnEl.disabled = false;
+          btnEl.textContent = '🗑️ Hapus';
+        }
       }
 
       // ---- LOGIKA MODAL ADMIN & PASSWORD ----
